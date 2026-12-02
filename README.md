@@ -13,8 +13,10 @@ Each player has: Position, Jersey, Photo, High School, Class, GPA, Height, ACT/S
 Clearing House or NCAA ID#), Major, Foot, Honors & Achievements, Email, Player Phone, Parents, Parent Phone,
 Highlight Film Link, Instagram, X / Twitter, a Committed badge and Committed To. The school's logo is pulled from
 ESPN at build time (saved in `src/assets/logos/`) and shown on the badge; upload one under **Committed School Logo**
-to replace it (square 256 × 256 PNG, transparent background). **Events → Showcases** holds the dates that rotate
-in the header; a nightly GitHub Action (`scripts/archive-events.mjs`) moves ended showcases to the read-only Past list.
+to replace it (square 256 × 256 PNG, transparent background). **Events** holds the dates that rotate in the
+header, one category at a time: Showcases, Mid-Atlantic Cup, USL and National Championship (categories with no upcoming
+dates are hidden). A nightly GitHub Action (`scripts/archive-events.mjs`) moves ended events to each category's
+read-only Past list.
 **Site Settings** covers the header, coach contact and footer.
 
 Editors need a free GitHub account that has been invited to this repo as a collaborator with **Write** access.
@@ -25,7 +27,7 @@ Editors need a free GitHub account that has been invited to this repo as a colla
 | --- | --- |
 | `src/_data/players/*.json` | One file per player (what the CMS edits) |
 | `src/_data/site.json` | Header, coach contact, footer |
-| `src/_data/events.json` | Showcase dates for the header carousel (what the CMS edits) |
+| `src/_data/events.json` | Event dates for the header carousel, by category (what the CMS edits) |
 | `src/index.njk` | Roster page template |
 | `src/player-sheets.njk` | Printable roster page (`/player-sheets.html`) |
 | `design/og.html` | Source for the link-preview image; re-render with `sh design/render.sh` |

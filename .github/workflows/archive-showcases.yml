@@ -1,6 +1,6 @@
-# Every night, move showcases that have ended from Upcoming to the read-only Past list in
-# Sveltia CMS (src/_data/events.json). The commit also redeploys the site on Netlify.
-name: Archive past showcases
+# Every night, move events that have ended (Showcases, Mid-Atlantic Cup, USL, National Championship)
+# from Upcoming to each category's read-only Past list in Sveltia CMS (src/_data/events.json). The commit also redeploys the site on Netlify.
+name: Archive past events
 
 on:
   schedule:
@@ -32,5 +32,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Archive past showcases"
+          git commit -am "Archive past events"
           git push

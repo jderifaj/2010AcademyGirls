@@ -83,9 +83,14 @@ const commitLogoPath = (p) => {
   return logoSlug(p.committedTo) && fs.existsSync(logoFile(p.committedTo)) ? "/assets/logos/" + logoSlug(p.committedTo) + ".png" : "";
 };
 
-// Header events carousel. Only Showcases for this team; add [key, title] pairs here (and in
-// src/_data/events.json + the CMS) to rotate more categories.
-const EVENT_CATEGORIES = [["showcases", "Upcoming Showcases"]];
+// Header events carousel: categories in this order (same as the U16 site), each with its upcoming dates.
+// Categories with nothing upcoming are left out, so the header only shows what has dates.
+const EVENT_CATEGORIES = [
+  ["showcases", "Upcoming Showcases"],
+  ["midAtlanticCup", "Upcoming Mid-Atlantic Cup"],
+  ["usl", "Upcoming USL Games"],
+  ["nationalChampionship", "Upcoming National Championship"],
+];
 
 export default function (eleventyConfig) {
   // Before build: fetch any missing college logos, then make AVIF/WebP copies of player photos,

@@ -1,4 +1,4 @@
-// For every category in src/_data/events.json (currently just Showcases),
+// For every category in src/_data/events.json (Showcases, Mid-Atlantic Cup, USL, National Championship),
 // moves events whose last day has passed (Eastern time) from "upcoming" to "past".
 // "past" is read-only in Sveltia CMS, so ended events can be seen there but not edited.
 // Run nightly by .github/workflows/archive-showcases.yml.

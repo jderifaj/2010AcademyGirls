@@ -28,5 +28,20 @@
       }
     ],
     "past": []
+  },
+  "midAtlanticCup": {
+    "title": "Upcoming Mid-Atlantic Cup",
+    "upcoming": [],
+    "past": []
+  },
+  "usl": {
+    "title": "Upcoming USL Games",
+    "upcoming": [],
+    "past": []
+  },
+  "nationalChampionship": {
+    "title": "Upcoming National Championship",
+    "upcoming": [],
+    "past": []
   }
 }
