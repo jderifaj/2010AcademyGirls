@@ -1,13 +1,22 @@
 ---
 permalink: /index.html
 ---
+{#- A stat box value: blank or "N/A" shows N/A, anything else shows the value. -#}
+{%- macro stat(value, size="text-2xl", extra="") -%}
+{%- if value | isNA %}<span class="text-2xl font-black text-slate-300">N/A</span>
+{%- else %}<span class="{{ size }} font-black text-courage-navy{{ extra }}">{{ value }}</span>{% endif -%}
+{%- endmacro -%}
+{#- Roster in class year, then jersey order. Drives the Find Player menu and the profile order. -#}
 {%- set roster = players | roster -%}
+{%- set firstYear = roster[0].classYear -%}
+{%- set lastYear = (roster | last).classYear -%}
+{%- set gradYears = "Class of " + firstYear + ("–" + lastYear if lastYear != firstYear else "") -%}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ site.title }} | Recruitment Roster</title>
+    <title>{{ site.title }} | Recruiting Roster</title>
     <meta name="description" content="{{ site.description }}" />
     <link rel="canonical" href="{{ siteUrl }}/" />
 
@@ -19,19 +28,21 @@ permalink: /index.html
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{ site.title }}" />
-    <meta property="og:title" content="{{ site.title }} | Recruitment Roster" />
+    <meta property="og:title" content="{{ site.title }} | U17 Recruiting Roster" />
     <meta property="og:description" content="{{ site.description }}" />
     <meta property="og:url" content="{{ siteUrl }}/" />
-    <meta property="og:image" content="{{ siteUrl }}/assets/meta/og-image.jpg" />
+    <meta property="og:image" content="{{ siteUrl }}/assets/meta/og-image.jpg?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="NC Courage crest with the text 2010 NC Courage Academy Recruitment Roster" />
+    <meta property="og:image:alt" content="NC Courage shield beside 2010, U17 Recruiting Roster for college coaches" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{ site.title }} | Recruitment Roster" />
+    <meta name="twitter:title" content="{{ site.title }} | U17 Recruiting Roster" />
     <meta name="twitter:description" content="{{ site.description }}" />
-    <meta name="twitter:image" content="{{ siteUrl }}/assets/meta/og-image.jpg" />
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <meta name="twitter:image" content="{{ siteUrl }}/assets/meta/og-image.jpg?v=2" />
+
+    <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {#- styles.css, then the compiled Tailwind (order matters), inlined so nothing blocks the first paint. #}
+    <style>{{ "" | inlineCss | safe }}</style>
   </head>
   <body class="antialiased">
     <div id="backToTop" aria-label="Scroll to top">
@@ -39,48 +50,111 @@ permalink: /index.html
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"></path>
       </svg>
     </div>
-    <nav class="bg-courage-navy text-white p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 w-full md:w-auto">
-          <div class="flex items-center gap-3 md:gap-4">
-            <img src="/assets/images/courage.png" alt="NC Courage logo" class="w-14 md:w-24 object-contain shrink-0" />
-            <div>
-              <h1 class="font-black italic uppercase tracking-tighter text-2xl leading-none">{{ site.title }}</h1>
-              <p class="text-[10px] uppercase tracking-widest text-courage-blue font-bold mt-1">{{ site.subtitle }}</p>
+    {#- Curtain shown while Back to Top and the jersey numbers jump the page (see main.js). Mirrors design/og.html. #}
+    <div id="topCurtain" aria-hidden="true">
+      <div class="curtain-sash"></div>
+      <div class="curtain-ghost">10</div>
+      <div class="curtain-inner">
+        {{ crest | picture("", { preset: "crest", sizes: "(max-height: 520px) min(28vh, 160px), clamp(140px, 24vw, 340px)", pictureAttrs: 'style="display: contents"', attrs: 'class="curtain-crest" decoding="async" fetchpriority="low"' }) | safe }}
+        <div class="curtain-content">
+          <p class="curtain-eyebrow">NC Courage Academy · ECNL</p>
+          <p class="curtain-year">20<span>10</span></p>
+          <p class="curtain-title">U17 Recruiting Roster</p>
+          <div class="curtain-tag"><b>For College Coaches</b><span>Profiles · Academics · Contacts</span></div>
+          <div class="curtain-facts">
+            <div><b>League</b><span>ECNL GU17</span></div>
+            <div><b>Grad Years</b><span>{{ gradYears }}</span></div>
+            <div><b>Head Coach</b><span>{{ site.coachName }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="bg-courage-navy text-white px-4 py-3 xl:p-6 sticky top-0 z-50 shadow-xl border-b border-courage-blue/20">
+      {#- Brand with the coach under the subtitle on the left; showcases and the printable roster to the right,
+          each set off by a short blue line that fades out at both ends (.fade-sep).
+          Phones: the brand and, under it, the showcases each sit centered on the screen with their text
+          left-aligned, set apart by a horizontal fade line. The roster link is desktop only (below 1280px it's at
+          the bottom of the Player Menu). #}
+      <div class="max-w-7xl mx-auto flex flex-col items-center md:flex-row md:flex-nowrap gap-x-5 gap-y-3 2xl:gap-x-8">
+        <div class="flex items-center gap-2.5 sm:gap-3 xl:gap-4 min-w-0 text-left md:mr-auto">
+          {{ crest | picture("NC Courage logo", { preset: "crest", sizes: "(min-width: 1280px) 80px, (min-width: 640px) 48px, 40px", maxWidth: 192, pictureAttrs: 'style="display: contents"', attrs: 'class="w-10 sm:w-12 xl:w-20 h-auto object-contain shrink-0"' }) | safe }}
+          <div class="min-w-0">
+            <h1 class="font-black italic uppercase tracking-tighter text-sm sm:text-base xl:text-lg 2xl:text-xl leading-none">{{ site.title }}</h1>
+            <p class="text-[9px] sm:text-[10px] uppercase tracking-widest text-courage-blue font-bold mt-1">{{ site.subtitle }}</p>
+            <p class="mt-1.5 xl:mt-2 flex flex-wrap items-baseline gap-x-1.5 text-[11px] sm:text-xs leading-snug text-white/80">
+              <span class="text-courage-blue uppercase tracking-wider font-black text-[9px] sm:text-[10px]">Head Coach</span>
+              <span class="font-bold text-white">{{ site.coachName }}</span>
+              {%- if site.coachEmail %}
+              {{ site.coachEmail | emailLink("text-courage-blue hover:text-white transition") | safe }}
+              {%- endif %}
+              {%- if site.coachPhone %}
+              <a href="{{ site.coachPhone | telHref }}" class="text-courage-blue hover:text-white transition whitespace-nowrap">{{ site.coachPhone | phoneFormat }}</a>
+              {%- endif %}
+            </p>
+          </div>
+        </div>
+        {#- Showcases carousel: one event at a time, rotating every 5s (see main.js).
+            Ended events are dropped at build and in the browser. #}
+        {%- set eventCats = events | eventCategories %}
+        {%- if eventCats.length %}
+        <section class="event-carousel fade-sep relative w-auto max-w-full md:w-[300px] xl:w-[280px] 2xl:w-[300px] min-w-0 shrink-0 md:self-stretch flex flex-col justify-center" aria-label="Upcoming showcases" aria-roledescription="carousel">
+          <div class="flex items-center justify-between gap-3">
+            <div class="event-title-wrap min-w-0" aria-live="polite">
+              <p class="event-title inline-block text-courage-blue uppercase tracking-wider font-black text-[9px] sm:text-[10px]">{{ eventCats[0].title }}</p>
+            </div>
+            {#- Dots for the category on screen only; main.js hides the rest, and all of them when it has one date. #}
+            <div class="event-dots flex gap-1.5 shrink-0">
+            {%- for c in eventCats %}{% set catFirst = loop.first %}{% for e in c.events %}
+            <button type="button" class="event-dot" aria-label="Show {{ e.name }}, {{ e.full }}"{% if not catFirst or c.events.length < 2 %} hidden{% endif %}></button>
+            {%- endfor %}{% endfor %}
             </div>
           </div>
-        </div>
-        <div class="w-full md:w-auto flex flex-col items-center md:items-end gap-3">
-          <div class="w-full text-center md:text-left text-xs leading-relaxed rounded-lg px-5 py-3 bg-white/5 md:min-w-[360px]">
-            <p class="text-courage-blue uppercase tracking-wider font-black text-[10px]">Coach Contact</p>
-            <p class="font-bold text-white">{{ site.coachName }}</p>
-            {%- if site.coachEmail %}
-            <p><a href="mailto:{{ site.coachEmail }}" class="text-courage-blue hover:text-white transition">{{ site.coachEmail }}</a></p>
-            {%- endif %}
-            {%- if site.coachPhone %}
-            <p><a href="{{ site.coachPhone | telHref }}" class="text-courage-blue hover:text-white transition">{{ site.coachPhone }}</a></p>
-            {%- endif %}
-          </div>
-        </div>
+          <ul class="event-track grid mt-1.5">
+            {%- for c in eventCats %}{% set catFirst = loop.first %}{% for e in c.events %}
+            <li class="event-slide flex items-center gap-2.5 sm:gap-3 [grid-area:1/1]" data-end="{{ e.end }}" data-title="{{ c.title }}" aria-roledescription="slide"{% if not (loop.first and catFirst) %} hidden{% endif %}>
+              <span class="shrink-0 flex flex-col items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-md bg-white/10 leading-none">
+                <span class="text-[10px] uppercase tracking-[0.15em] text-courage-blue font-black">{{ e.badgeMonth }}</span>
+                <span class="mt-1 text-xs font-black italic whitespace-nowrap">{{ e.badgeDays }}</span>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-bold text-white text-xs leading-snug truncate" title="{{ e.name }}">{{ e.name }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-white/60 leading-snug min-h-[1.375em]"><span class="sr-only">{{ e.full }}</span><span class="event-when" data-text="{{ e.full }}" aria-hidden="true">{{ e.full }}</span></span>
+                {%- if e.location %}
+                <span class="block text-[10px] sm:text-[11px] text-white/40 leading-snug truncate" title="{{ e.location }}">{{ e.location }}</span>
+                {%- endif %}
+              </span>
+            </li>
+            {%- endfor %}{% endfor %}
+          </ul>
+        </section>
+        {%- endif %}
+        {#- Printable roster link (desktop). #}
+        <a href="/player-sheets.html" class="roster-card fade-sep group hidden xl:flex self-stretch items-center gap-3 shrink-0 text-white">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" class="w-7 h-7 shrink-0 text-courage-blue"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+          <span class="text-left text-xs leading-relaxed">
+            <span class="block text-courage-blue uppercase tracking-wider font-black text-[10px]">Printable Roster</span>
+            <span class="block font-bold group-hover:text-courage-blue transition-colors">All {{ roster | length }} players, one page</span>
+          </span>
+          <span aria-hidden="true" class="text-courage-blue font-black transition-transform group-hover:translate-x-1">&rarr;</span>
+        </a>
       </div>
     </nav>
+    {#- Decode the header's spam-safe email before the first paint ("name [at] site [dot] com" is wider and would
+        make the header shrink, and the page jump, when main.js decodes it later). main.js handles the rest. #}
+    {#- Also record the header's height (--nav-h) so the phone Player Menu can stick right under it. #}
+    <script>document.querySelectorAll("nav a[data-email]").forEach((a) => { const e = atob(a.dataset.email).split("").reverse().join(""); a.href = "mailto:" + e; a.textContent = e; }); document.documentElement.style.setProperty("--nav-h", document.querySelector("nav").offsetHeight + "px");</script>
 
     <div class="bg-slate-50 border-b border-slate-200 nav-container overflow-hidden">
-      <svg id="drawing-path" width="1080" height="180" viewBox="0 0 1080 180" fill="none">
-        <path id="outline" d="M660,55 L1050,55 L1050,135 L30,135 L30,55 L420,55" stroke="#E31837" stroke-width="2" stroke-linecap="round" />
-      </svg>
-
-      <div class="label-overlay">
-        <span class="find-player-text">Find Player by #</span>
-      </div>
-
       <div class="max-w-7xl mx-auto px-4 relative z-10">
         <button id="playerMenuToggle" class="player-menu-toggle" type="button" aria-expanded="false" aria-controls="playerJumpGroups">
           <span>Player Menu</span>
           <span class="menu-icon" aria-hidden="true"></span>
         </button>
 
-        <div id="playerJumpGroups" class="jump-groups flex flex-wrap items-center justify-center gap-x-6 gap-y-4 md:gap-12 mt-3 mb-4 md:mt-6 md:mb-6">
+        <div id="playerJumpGroups" class="jump-groups flex flex-wrap items-center justify-center gap-x-6 gap-y-4 xl:gap-12 xl:my-6">
+          {#- Desktop: red box drawn around the numbers by main.js, sized to this box; label sits in a gap on the top line. #}
+          <svg id="drawing-path" aria-hidden="true"><path id="outline" stroke="#E31837" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
+          <span class="find-player-text">Find Player by #</span>
           {%- for group in roster | byClassYear %}
           <div class="year-group">
             <span class="group-year-label">{{ group.year }}</span>
@@ -91,81 +165,114 @@ permalink: /index.html
             </div>
           </div>
           {%- endfor %}
+          <div class="menu-extras">
+            <a href="/player-sheets.html" class="menu-sheet-btn">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" class="menu-sheet-icon"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+              <span>
+                <span class="menu-sheet-label">Printable Roster</span>
+                <span class="menu-sheet-sub">All {{ roster | length }} players, one page</span>
+              </span>
+              <span aria-hidden="true" class="menu-sheet-arrow">&rarr;</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
 
-    <main>
+    {%- set firstUp = roster[0] %}
+    <main style="--name-ems: {{ players | nameEms }}">
       {%- for p in roster %}
       {%- set fullName = p.firstName + " " + p.lastName %}
       <section id="player-{{ p.jersey }}" class="player-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div class="lg:col-span-5">
-            <div class="lg:sticky lg:top-32">
+        <div class="grid grid-cols-1 min-[801px]:grid-cols-12 min-[801px]:grid-rows-[auto_1fr] gap-8 min-[801px]:gap-x-12 min-[801px]:gap-y-0">
+          {#- Name block is its own grid item so it sits above the photo on phones and beside it on desktop. #}
+          <header class="min-[801px]:col-span-7 min-[801px]:col-start-6 min-[801px]:row-start-1 min-[801px]:pt-4 min-[801px]:mb-10">
+            <h2 class="text-sm font-black uppercase tracking-[0.4em] text-courage-red mb-2">{{ p.highSchool }}</h2>
+            <h1 class="player-name text-7xl font-black text-courage-navy italic tracking-tighter uppercase leading-[0.9]">{{ p.firstName }} <span class="text-courage-blue">{{ p.lastName }}</span></h1>
+            <p class="mt-4 text-xl font-bold text-slate-500 uppercase">Class of {{ p.classYear }}</p>
+          </header>
+          <div class="min-[801px]:col-span-5 min-[801px]:col-start-1 min-[801px]:row-start-1 min-[801px]:row-span-2">
+            <div class="min-[801px]:sticky min-[801px]:top-32">
               <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100 shadow-2xl border-4 border-slate-50">
                 {%- if p.photo %}
-                <img src="{{ p.photo }}" alt="{{ fullName }}" class="w-full h-full object-cover" loading="lazy" />
+                {{ p.photo | picture(fullName, {
+                  sizes: "(min-width: 1280px) 500px, (min-width: 801px) 40vw, calc(100vw - 40px)",
+                  pictureAttrs: 'class="block w-full h-full"',
+                  attrs: 'class="w-full h-full object-cover" ' + ('fetchpriority="high"' if p.jersey == firstUp.jersey else 'loading="lazy" decoding="async"')
+                }) | safe }}
                 {%- endif %}
                 {%- if p.committed %}
-                <div class="absolute top-4 right-4 bg-courage-navy text-courage-blue px-4 py-2 font-black italic uppercase text-sm rounded-lg shadow-lg">Committed</div>
+                {%- set logo = p | commitLogo %}
+                <div class="absolute top-4 right-4 flex items-center gap-2 bg-courage-navy text-courage-blue {{ 'pl-2 pr-4 py-1.5' if logo else 'px-4 py-2' }} font-black italic uppercase text-sm rounded-lg shadow-lg"{% if p.committedTo %} title="Committed to {{ p.committedTo }}"{% endif %}>
+                  {%- if logo %}{{ logo | picture(p.committedTo or "College logo", { preset: "logo", sizes: "32px", pictureAttrs: 'style="display: contents"', attrs: 'class="w-8 h-8 object-contain" loading="lazy" decoding="async"' }) | safe }}{% endif %}
+                  Committed
+                </div>
                 {%- endif %}
               </div>
-              <div class="mt-8 bg-courage-navy text-white rounded-2xl p-6 flex items-center justify-between shadow-xl">
-                <div class="flex-1 pr-4">
+              <div class="mt-8 bg-courage-navy text-white rounded-2xl p-5 sm:p-6 flex items-center justify-between shadow-xl">
+                <div class="flex-1 min-w-0 pr-3 sm:pr-4">
                   <span class="block text-[10px] uppercase tracking-[0.3em] text-courage-blue font-black mb-1">Position</span>
                   <p class="font-black italic uppercase tracking-tighter leading-tight {{ p.position | positionSize }}">{{ p.position }}</p>
                 </div>
-                <div class="text-right border-l border-slate-700 pl-6 shrink-0">
+                <div class="text-right border-l border-slate-700 pl-4 sm:pl-6 shrink-0">
                   <span class="block text-[10px] uppercase tracking-[0.3em] text-courage-blue font-black mb-1">Jersey</span>
-                  <p class="text-5xl font-black italic">#{{ p.jersey }}</p>
+                  <p class="text-4xl sm:text-5xl font-black italic pr-1">#{{ p.jersey }}</p>
                 </div>
               </div>
-              {%- if p.highlightUrl %}
+              {%- set hasHighlight = p.highlightUrl | hasLink %}
+              {%- set hasInstagram = p.instagram | hasLink %}
+              {%- set hasX = p.x | hasLink %}
+              {%- if hasHighlight or hasInstagram or hasX %}
               <div class="mt-6 flex flex-col gap-3">
+                {%- if hasHighlight %}
                 <a href="{{ p.highlightUrl }}" target="_blank" rel="noopener noreferrer" class="btn-highlight flex items-center justify-center w-full px-6 py-4 text-white font-black uppercase tracking-widest rounded-xl shadow-lg">Watch Highlight Film</a>
+                {%- endif %}
+                {%- if hasInstagram or hasX %}
+                <div class="flex gap-3">
+                  {%- if hasInstagram %}
+                  <a href="{{ p.instagram | socialUrl('instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="{{ fullName }} on Instagram" class="btn-instagram flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-transparent text-white font-black uppercase tracking-widest text-xs transition">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                    Instagram
+                  </a>
+                  {%- endif %}
+                  {%- if hasX %}
+                  <a href="{{ p.x | socialUrl('x') }}" target="_blank" rel="noopener noreferrer" aria-label="{{ fullName }} on X" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-slate-200 text-courage-navy font-black uppercase tracking-widest text-xs hover:border-courage-navy transition">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    X / Twitter
+                  </a>
+                  {%- endif %}
+                </div>
+                {%- endif %}
               </div>
               {%- endif %}
               {%- if p.phone or p.email or p.parents or p.parentPhone %}
               <div class="mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-600 space-y-2">
-                {%- if p.phone %}<p><span class="font-bold text-slate-900">Player Phone:</span> {{ p.phone }}</p>{% endif %}
-                {%- if p.email %}<p><span class="font-bold text-slate-900">Email:</span> {{ p.email }}</p>{% endif %}
+                {%- if p.phone %}<p><span class="font-bold text-slate-900">Player Phone:</span> <a href="{{ p.phone | telHref }}" class="whitespace-nowrap hover:text-courage-red">{{ p.phone | phoneFormat }}</a></p>{% endif %}
+                {%- if p.email %}<p><span class="font-bold text-slate-900">Email:</span> {{ p.email | emailLink("hover:text-courage-red break-all") | safe }}</p>{% endif %}
                 {%- if p.parents %}<p><span class="font-bold text-slate-900">Parents:</span> {{ p.parents }}</p>{% endif %}
-                {%- if p.parentPhone %}<p><span class="font-bold text-slate-900">Parent Phone:</span> {{ p.parentPhone }}</p>{% endif %}
+                {%- if p.parentPhone %}<p><span class="font-bold text-slate-900">Parent Phone:</span> <a href="{{ p.parentPhone | telHref }}" class="whitespace-nowrap hover:text-courage-red">{{ p.parentPhone | phoneFormat }}</a></p>{% endif %}
               </div>
               {%- endif %}
             </div>
           </div>
-          <div class="lg:col-span-7 pt-4">
-            <header class="mb-10">
-              <h2 class="text-sm font-black uppercase tracking-[0.4em] text-courage-red mb-2">{{ p.highSchool }}</h2>
-              <h1 class="text-7xl font-black text-courage-navy italic tracking-tighter uppercase leading-[0.9]">{{ p.firstName }} <span class="text-courage-blue">{{ p.lastName }}</span></h1>
-              <p class="mt-4 text-xl font-bold text-slate-500 uppercase">Class of {{ p.classYear }}</p>
-            </header>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-10 text-center">
+          <div class="min-[801px]:col-span-7 min-[801px]:col-start-6 min-[801px]:row-start-2">
+            <div class="grid grid-cols-2 sm:grid-cols-5 min-[801px]:grid-cols-3 xl:grid-cols-5 gap-4 mb-10 text-center">
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <span class="block text-[10px] text-slate-400 font-black mb-1">GPA</span>
-                {%- if p.gpa | isNA %}<span class="text-2xl font-black text-slate-300 italic">N/A</span>
-                {%- else %}<span class="text-2xl font-black text-courage-navy">{{ p.gpa }}</span>{% endif %}
+                <span class="block text-[10px] text-slate-400 font-black mb-1">GPA</span>{{ stat(p.gpa) }}
               </div>
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <span class="block text-[10px] text-slate-400 font-black mb-1">HEIGHT</span>
-                {%- if p.height | isNA %}<span class="text-2xl font-black text-slate-300">N/A</span>
-                {%- else %}<span class="text-2xl font-black text-courage-navy">{{ p.height }}</span>{% endif %}
+                <span class="block text-[10px] text-slate-400 font-black mb-1">HEIGHT</span>{{ stat(p.height) }}
               </div>
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
                 {%- set testLabel = p.testLabel or "ACT/SAT" %}
-                <span class="block text-[10px] text-slate-400 font-black mb-1 uppercase{% if testLabel | length > 10 %} text-[8px]{% endif %}">{{ testLabel }}</span>
-                {%- if p.testScore | isNA %}<span class="text-2xl font-black text-slate-300">N/A</span>
-                {%- elif p.testScore | length > 6 %}<span class="text-sm font-black text-courage-navy">{{ p.testScore }}</span>
-                {%- else %}<span class="text-2xl font-black text-courage-navy">{{ p.testScore }}</span>{% endif %}
+                <span class="block text-[10px] text-slate-400 font-black mb-1 uppercase{% if testLabel | length > 10 %} text-[8px]{% endif %}">{{ testLabel }}</span>{{ stat(p.testScore, "text-sm" if (p.testScore | length > 6) else "text-2xl") }}
               </div>
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <span class="block text-[10px] text-slate-400 font-black mb-1">MAJOR</span>
-                <span class="{{ p.major | majorSize }} font-black text-courage-navy uppercase leading-none">{{ p.major or "Undecided" }}</span>
+                {%- set major = p.major or "Undecided" %}
+                <span class="block text-[10px] text-slate-400 font-black mb-1">MAJOR</span>{{ stat(major, major | majorSize, " uppercase leading-none") }}
               </div>
               <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <span class="block text-[10px] text-slate-400 font-black mb-1">FOOT</span>
-                <span class="text-2xl font-black text-courage-navy">{{ p.foot }}</span>
+                <span class="block text-[10px] text-slate-400 font-black mb-1">FOOT</span>{{ stat(p.foot) }}
               </div>
             </div>
             {%- if p.honors and p.honors.length %}
@@ -190,7 +297,7 @@ permalink: /index.html
       <p class="text-slate-400 text-sm italic">{{ site.footerText }}</p>
     </footer>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="/assets/js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+    <script src="/assets/js/main.js" defer></script>
   </body>
 </html>

@@ -4,3 +4,20 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Long cache for files that never change in place: resized images get a new, content-hashed name
+# whenever their source changes, and the font file is versioned by hand (rename it if it's replaced).
+[[headers]]
+  for = "/assets/images/players/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/images/opt/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

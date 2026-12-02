@@ -1,0 +1,36 @@
+# Every night, move showcases that have ended from Upcoming to the read-only Past list in
+# Sveltia CMS (src/_data/events.json). The commit also redeploys the site on Netlify.
+name: Archive past showcases
+
+on:
+  schedule:
+    - cron: "15 5 * * *" # 12:15 AM Eastern (1:15 AM during daylight time)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-showcases
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Move ended events to Past
+        run: node scripts/archive-events.mjs
+      - name: Commit and push if anything moved
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to archive."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Archive past showcases"
+          git push

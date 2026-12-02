@@ -11,7 +11,11 @@ through [Sveltia CMS](https://sveltiacms.app/) at `/admin`.
 
 Each player has: Position, Jersey, Photo, High School, Class, GPA, Height, ACT/SAT (box label can be switched to
 Clearing House or NCAA ID#), Major, Foot, Honors & Achievements, Email, Player Phone, Parents, Parent Phone,
-Highlight Film Link and a Committed badge. **Site Settings** covers the header, coach contact and footer.
+Highlight Film Link, Instagram, X / Twitter, a Committed badge and Committed To. The school's logo is pulled from
+ESPN at build time (saved in `src/assets/logos/`) and shown on the badge; upload one under **Committed School Logo**
+to replace it (square 256 × 256 PNG, transparent background). **Events → Showcases** holds the dates that rotate
+in the header; a nightly GitHub Action (`scripts/archive-events.mjs`) moves ended showcases to the read-only Past list.
+**Site Settings** covers the header, coach contact and footer.
 
 Editors need a free GitHub account that has been invited to this repo as a collaborator with **Write** access.
 
@@ -21,11 +25,18 @@ Editors need a free GitHub account that has been invited to this repo as a colla
 | --- | --- |
 | `src/_data/players/*.json` | One file per player (what the CMS edits) |
 | `src/_data/site.json` | Header, coach contact, footer |
-| `src/index.njk` | Page template |
+| `src/_data/events.json` | Showcase dates for the header carousel (what the CMS edits) |
+| `src/index.njk` | Roster page template |
+| `src/player-sheets.njk` | Printable roster page (`/player-sheets.html`) |
+| `design/og.html` | Source for the link-preview image; re-render with `sh design/render.sh` |
 | `src/assets/` | CSS, JS, images (uploaded photos land in `src/assets/images/`) |
 | `src/admin/config.yml` | CMS fields and labels |
 
-Players are ordered by class year, then jersey number. The "Find Player by #" menu is generated from the same data.
+Players are ordered by class year, then jersey number. The "Find Player by #" menu is generated from the same data;
+the printable sheet goes by jersey number. Tailwind is compiled at build time and player photos are resized to
+AVIF/WebP by `@11ty/eleventy-img` (so are the crest and school logos). Inter is self-hosted in `src/assets/fonts/`
+and the CSS is inlined into the page at build time; `netlify.toml` gives the hashed image copies and the font a
+one-year cache.
 
 ## Local development
 

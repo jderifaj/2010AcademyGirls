@@ -1,0 +1,32 @@
+{
+  "showcases": {
+    "title": "Upcoming Showcases",
+    "upcoming": [
+      {
+        "name": "ECNL Florida – Fall",
+        "start": "2026-12-05",
+        "end": "2026-12-07",
+        "location": ""
+      },
+      {
+        "name": "ECNL Florida – Winter",
+        "start": "2027-01-09",
+        "end": "2027-01-11",
+        "location": ""
+      },
+      {
+        "name": "Jefferson Cup",
+        "start": "2027-03-12",
+        "end": "2027-03-14",
+        "location": ""
+      },
+      {
+        "name": "ECNL Girls North Carolina",
+        "start": "2027-05-29",
+        "end": "2027-05-31",
+        "location": ""
+      }
+    ],
+    "past": []
+  }
+}

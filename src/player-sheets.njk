@@ -1,0 +1,286 @@
+---
+permalink: /player-sheets.html
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/meta/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{{ site.title }} | Printable Roster</title>
+    <meta name="description" content="One-page printable roster for the {{ site.title }}: jersey numbers, names, class years and commitments." />
+    <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url(/assets/fonts/inter-latin-wght-normal.woff2) format('woff2');
+      }
+
+      :root {
+        --courage-navy: #002D56;
+        --courage-red: #E31837;
+        --courage-blue: #00A3E0;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', sans-serif;
+        background: #f1f5f9;
+        color: var(--courage-navy);
+      }
+
+      .page {
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        background: #fff;
+        padding: 0.45in 0.5in;
+      }
+
+      /* Toolbar above the sheet (not printed): Close on the left, Print on the right, with room above the white page. */
+      .no-print {
+        max-width: 8.5in;
+        margin: 0.5in auto 0.4in;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .no-print .tool {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font: inherit;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-size: 12px;
+        line-height: 1;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        padding: 0.65rem 1.4rem;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+      }
+      .no-print .tool svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+      .no-print .tool-print { background: var(--courage-navy); color: #fff; border: 2px solid var(--courage-navy); }
+      .no-print .tool-print svg { color: var(--courage-blue); }
+      .no-print .tool-print:hover { background: var(--courage-red); border-color: var(--courage-red); }
+      .no-print .tool-print:hover svg { color: #fff; }
+
+      .no-print .tool-close { background: transparent; color: var(--courage-navy); border: 2px solid rgba(0, 45, 86, 0.25); }
+      .no-print .tool-close:hover { border-color: var(--courage-navy); }
+
+      .no-print .tool:focus-visible { outline: 3px solid var(--courage-blue); outline-offset: 2px; }
+
+      /* Phones and narrow screens: center the two buttons with side padding instead of pinning them to the edges. */
+      @media screen and (max-width: 8.5in) {
+        .no-print {
+          justify-content: center;
+          margin: 1.25rem auto 1rem;
+          padding: 0 1rem;
+        }
+      }
+
+      header.sheet-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 3px solid var(--courage-navy);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+
+      header.sheet-header img {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      header.sheet-header h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+      }
+
+      header.sheet-header p {
+        margin: 2px 0 0;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--courage-blue);
+      }
+
+      .roster-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 1fr;
+        gap: 10px;
+      }
+
+      .player-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px dashed #b9c2cf;
+        border-radius: 8px;
+        padding: 10px;
+        overflow: hidden;
+        break-inside: avoid;
+      }
+
+      .player-card.committed::after {
+        content: "COMMITTED";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        transform-origin: 0% 100%;
+        transform: rotate(352deg);
+        font-size: 36px;
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(227, 24, 55, 0.8);
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .player-photo {
+        position: relative;
+        z-index: 1;
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--courage-navy);
+        background: #e2e8f0;
+      }
+
+      .player-info {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .player-number {
+        font-weight: 900;
+        font-style: italic;
+        font-size: 15px;
+        color: var(--courage-blue);
+        line-height: 1.1;
+      }
+
+      .player-name {
+        font-weight: 700;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        line-height: 1.15;
+        overflow-wrap: break-word;
+      }
+
+      .class-year {
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        vertical-align: middle;
+        margin-left: 2px;
+      }
+
+      .guest-tag {
+        font-size: 9px;
+        font-style: normal;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--courage-red);
+        vertical-align: middle;
+      }
+
+      @media print {
+        html, body { background: #fff; }
+        .no-print { display: none; }
+        .page {
+          width: auto;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+        }
+        @page {
+          size: letter portrait;
+          margin: 0.45in 0.5in;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="no-print">
+      {#- Close goes back to the roster page you came from (keeps your scroll spot); opened directly, it goes to the roster. #}
+      <a href="/" class="tool tool-close" id="closeSheet">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        Close
+      </a>
+      <button type="button" class="tool tool-print" onclick="window.print()">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+        Print
+      </button>
+    </div>
+    <script>
+      document.getElementById("closeSheet").addEventListener("click", (e) => {
+        let fromRoster = false;
+        try { fromRoster = new URL(document.referrer).origin === location.origin; } catch {}
+        if (fromRoster && history.length > 1) { e.preventDefault(); history.back(); }
+      });
+    </script>
+
+    <main class="page">
+      <header class="sheet-header">
+        {{ crest | picture("NC Courage logo", { preset: "crest", sizes: "46px", maxWidth: 96, pictureAttrs: 'style="display: contents"' }) | safe }}
+        <div>
+          <h1>{{ site.title }}</h1>
+          <p>{{ site.subtitle }} &middot; Printable Roster</p>
+        </div>
+      </header>
+
+      <div class="roster-grid">
+        {%- for p in players | byJersey %}
+        <div class="player-card{% if p.committed %} committed{% endif %}">
+          {%- if p.photo %}
+          {{ p.photo | picture(p.firstName + " " + p.lastName, { sizes: "50px", maxWidth: 160, pictureAttrs: 'style="display: contents"', attrs: 'class="player-photo"' }) | safe }}
+          {%- else %}
+          <div class="player-photo" aria-hidden="true"></div>
+          {%- endif %}
+          <div class="player-info">
+            <span class="player-number">#{{ p.jersey }}{% if p.classYear %} <span class="class-year">{{ p.classYear }}</span>{% endif %}{% if p.guest %} <span class="guest-tag">Guest</span>{% endif %}</span>
+            <span class="player-name">{{ p.firstName }} {{ p.lastName }}</span>
+          </div>
+        </div>
+        {%- endfor %}
+      </div>
+    </main>
+  </body>
+</html>

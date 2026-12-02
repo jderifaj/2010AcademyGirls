@@ -86,7 +86,57 @@ collections:
       - { name: parents, label: Parents, widget: string, required: false, hint: "Names, and a phone number if you like, e.g. Jason & Caroline (919) 555-1234" }
       - { name: parentPhone, label: Parent Phone, widget: string, required: false, hint: Optional, if not included with the parents' names above. }
       - { name: highlightUrl, label: Highlight Film Link, widget: string, required: false, hint: "YouTube, Google Drive, Instagram, etc. Leave blank to hide the button." }
-      - { name: committed, label: Committed, widget: boolean, default: false, hint: Shows a COMMITTED badge on the photo. }
+      - { name: instagram, label: Instagram, widget: string, required: false, hint: "Handle (e.g. @kylen) or full profile link. Leave blank to hide the Instagram button." }
+      - { name: x, label: X / Twitter, widget: string, required: false, hint: "Handle (e.g. @kylen) or full profile link. Leave blank to hide the X button." }
+      - { name: committed, label: Committed, widget: boolean, default: false, hint: Shows a COMMITTED badge on the photo and the printable roster. }
+      - { name: committedTo, label: Committed To, widget: string, required: false, hint: "School name, e.g. Syracuse University or UNC. The school's logo is pulled from ESPN automatically and shown on the COMMITTED badge." }
+      - name: commitLogo
+        label: Committed School Logo (optional)
+        widget: image
+        required: false
+        choose_url: false
+        hint: "Only needed if the ESPN logo is missing or wrong; this replaces it. Ideal: a square 256 × 256 px PNG with a transparent background (at least 128 × 128). It shows at 32 × 32 on a navy badge, so pick a version that reads on dark blue: full-color or white, not black."
+
+  - name: events
+    label: Events
+    description: Upcoming showcases rotate in the header next to the coach contact. The day after a showcase ends it leaves the site and moves to the Past list, where it can't be edited.
+    files:
+      - name: events
+        label: Showcases
+        file: src/_data/events.json
+        format: json
+        fields:
+          - name: showcases
+            label: Showcases
+            widget: object
+            summary: "{{title}}"
+            fields:
+              - { name: title, label: Carousel Title, widget: string, default: "Upcoming Showcases", hint: "Shown above these dates in the header, e.g. Upcoming Showcases" }
+              - name: upcoming
+                label: Upcoming
+                label_singular: Showcase
+                widget: list
+                required: false
+                summary: "{{start}} – {{name}}"
+                fields:
+                  - { name: name, label: Name, widget: string, hint: "e.g. ECNL Florida – Winter" }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false, hint: Leave blank for a one-day event. }
+                  - { name: location, label: Location, widget: string, required: false, hint: "Optional, e.g. Truist Sports Park, Bermuda Run, NC" }
+              - name: past
+                label: Past
+                label_singular: Past Showcase
+                widget: list
+                required: false
+                readonly: true
+                collapsed: true
+                summary: "{{start}} – {{name}}"
+                hint: Moved here automatically once they end. Not shown on the site.
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: start, label: First Day, widget: datetime, type: date }
+                  - { name: end, label: Last Day, widget: datetime, type: date, required: false }
+                  - { name: location, label: Location, widget: string, required: false }
 
   - name: settings
     label: Site Settings

@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Source for src/assets/meta/og-image.jpg (the link preview image). Edit, then run: sh design/render.sh -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,600;0,800;0,900;1,900&display=block">
+<style>
+  :root { --navy:#002D56; --navy-2:#001B36; --sky:#00A3E0; --red:#E31837; --gold:#C9A66B; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: Inter, system-ui, sans-serif; color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, #003F75 0%, var(--navy) 45%, var(--navy-2) 100%);
+    position: relative;
+  }
+  /* Red/sky kit sash behind the crest */
+  .sash { position: absolute; left: -120px; top: 0; width: 520px; height: 630px;
+    background: linear-gradient(115deg, transparent 0 30%, rgba(227,24,55,.9) 30% 37%, rgba(0,163,224,.85) 37% 41%, transparent 41%); }
+  .ghost {
+    position: absolute; right: -40px; bottom: -150px;
+    font: italic 900 500px/1 Inter; letter-spacing: -0.06em;
+    color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.08);
+  }
+  .crest { position: absolute; left: 60px; top: 50%; transform: translateY(-50%); width: 340px;
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+  .content { position: absolute; left: 470px; right: 60px; top: 62px; bottom: 54px; display: flex; flex-direction: column; }
+  .eyebrow { font-weight: 800; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; color: var(--sky); }
+  .year { margin-top: 6px; font: italic 900 210px/.86 Inter; letter-spacing: -0.06em; }
+  .year span { color: var(--sky); }
+  h1 { margin-top: 14px; font: italic 900 52px/1 Inter; letter-spacing: -0.03em; text-transform: uppercase; }
+  .tag { margin-top: 18px; display: flex; align-items: center; gap: 14px; }
+  .tag b { background: var(--red); font: italic 900 22px/1 Inter; padding: 9px 14px; border-radius: 7px; white-space: nowrap; text-transform: uppercase; letter-spacing: .02em; }
+  .tag p { font-weight: 800; font-size: 21px; white-space: nowrap; }
+  .facts { margin-top: auto; display: flex; border-top: 2px solid rgba(255,255,255,.14); padding-top: 20px; }
+  .facts div { padding-right: 26px; margin-right: 26px; border-right: 2px solid rgba(255,255,255,.14); }
+  .facts div:last-child { border: 0; margin: 0; padding: 0; }
+  .facts b { display: block; font-size: 13px; font-weight: 800; letter-spacing: .22em; color: var(--sky); text-transform: uppercase; }
+  .facts span { display: block; margin-top: 6px; font-size: 22px; font-weight: 800; }
+</style>
+</head>
+<body>
+  <div class="sash"></div>
+  <div class="ghost">10</div>
+  <img class="crest" src="../src/assets/images/courage.png" alt="">
+  <div class="content">
+    <p class="eyebrow">NC Courage Academy · ECNL</p>
+    <p class="year">20<span>10</span></p>
+    <h1>U17 Recruiting Roster</h1>
+    <div class="tag"><b>For College Coaches</b><p>Profiles · Academics · Contacts</p></div>
+    <div class="facts">
+      <div><b>League</b><span>ECNL GU17</span></div>
+      <div><b>Grad Years</b><span>Class of 2027–2028</span></div>
+      <div><b>Head Coach</b><span>Caiman Stevens</span></div>
+    </div>
+  </div>
+</body>
+</html>
