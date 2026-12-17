@@ -7,19 +7,28 @@
   "highSchool": "Heritage High School",
   "classYear": 2028,
   "gpa": "4.0",
-  "height": "",
-  "testLabel": "ACT/SAT",
-  "testScore": "",
-  "major": "Undecided",
+  "height": "5'9",
+  "testLabel": "NCAA ID#",
+  "testScore": "2406340235",
+  "major": "Sports Medicine, Marketing",
   "foot": "Right",
   "honors": [
-    "Committed to Syracuse University"
+    "Committed to Syracuse University",
+    "WPSL South Atlantic Division Goalkeeper of the year 2025, 2026",
+    "WPSL South Atlantic Division All Conference 2025, 2026",
+    "2026 U17 ECNL Second Team All Conference",
+    "2025 NCFC ECNL Super Cup",
+    "Northern Six 6A/7A All Conference and All Region",
+    "Heritage High School Varsity Tennis and Soccer"
   ],
   "email": "parker.g.walton@gmail.com",
   "phone": "919-610-2600",
   "parents": "",
   "parentPhone": "",
-  "highlightUrl": "",
+  "highlightUrl": "https://youtube.com/@parkerwaltongk?si=U-fYAAKSJ1kM-YSO",
+  "instagram": "",
+  "x": "",
   "committed": true,
-  "committedTo": "Syracuse University"
+  "committedTo": "Syracuse University",
+  "commitLogo": ""
 }
